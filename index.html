@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Свежие букеты katrin.arh. Выберите цветы, дату и удобный способ получения.">
+  <meta name="theme-color" content="#FDF6F7">
+  <title>katrin.arh — свежие цветы в Архангельске</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <section class="admin-bar" id="admin-bar" aria-label="Управление сайтом" hidden>
+    <strong>Управление katrin.arh</strong>
+    <button class="button primary" id="open-admin-panel" type="button">Открыть админ-панель</button>
+    <button class="button secondary" id="admin-logout" type="button">Выйти из режима админа</button>
+  </section>
+  <p class="announcement">Скидка 5% при предзаказе букета за 14–16 дней</p>
+  <header class="shell site-header">
+    <a class="wordmark" href="#" aria-label="katrin.arh — на главную">katrin<span>.</span>arh</a>
+    <nav class="site-nav" aria-label="Основное меню">
+      <a href="#catalog" id="nav-catalog">Каталог</a>
+      <a href="#catalog" id="nav-prices">Прайс</a>
+      <a href="#conditions">Условия</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-telegram" href="https://t.me/kat0vasiy" target="_blank" rel="noopener">Telegram</a>
+      <button class="cart-trigger" id="open-cart" type="button" aria-haspopup="dialog">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l2 13H3L5 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
+        Корзина <span id="cart-count" aria-live="polite">0</span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> Флористика katrin.arh</p>
+        <h1 id="hero-title">Цветы для<br><em>тёплых моментов</em></h1>
+        <p class="hero-description">Свежие букеты для важных дат и маленьких сюрпризов. Выберите тот, который хочется подарить.</p>
+        <div class="hero-actions flex flex-wrap gap-3">
+          <a class="button primary" href="#catalog">Выбрать букет</a>
+          <a class="button secondary" href="https://t.me/kat0vasiy" target="_blank" rel="noopener">Уточнить наличие в Telegram</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="bouquet-06.jpg" alt="201 роза в корзине" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section class="shell catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <h2 id="catalog-title">Каталог букетов</h2>
+        <p>Выберите любимые цветы или оттенок под настроение.</p>
+      </div>
+      <div class="catalog-controls flex flex-wrap items-center justify-between gap-4">
+        <div class="filters flex flex-wrap gap-2" role="group" aria-label="Категории букетов">
+          <button type="button" data-category="all" aria-pressed="true">Все</button>
+          <button type="button" data-category="ribbon" aria-pressed="false">Под ленту</button>
+          <button type="button" data-category="wrapped" aria-pressed="false">В упаковке</button>
+          <button type="button" data-category="basket" aria-pressed="false">В корзине</button>
+          <button type="button" data-category="prices" aria-pressed="false">Прайс-лист</button>
+        </div>
+        <label class="shade-control" id="shade-control">Оттенок
+          <select id="shade">
+            <option value="all">Любой</option>
+            <option value="cream">Белый и кремовый</option>
+            <option value="pink">Розовый и персиковый</option>
+            <option value="red">Красный и малиновый</option>
+          </select>
+        </label>
+      </div>
+      <div class="product-grid" id="products"></div>
+      <p class="empty-results" id="empty-results" hidden>По выбранным фильтрам пока нет букетов.</p>
+      <aside class="availability" id="catalog-availability">
+        <span aria-hidden="true">✦</span>
+        <p>Наличие цветов и точные оттенки лучше уточнить в Telegram <a href="https://t.me/kat0vasiy" target="_blank" rel="noopener">@kat0vasiy</a>.</p>
+      </aside>
+      <section id="price-list" aria-labelledby="price-list-title" hidden>
+        <h3 id="price-list-title">Прайс-лист</h3>
+        <div class="price-grid" id="price-grid"></div>
+        <aside class="packaging-info" aria-labelledby="packaging-info-title">
+          <h4 id="packaging-info-title">Оформление цветов из прайс-листа:</h4>
+          <ul>
+            <li>Лента — <strong data-packaging-fee="ribbon">+50 ₽</strong></li>
+            <li>Упаковка — <strong data-packaging-fee="wrap">+300 ₽</strong></li>
+          </ul>
+          <p>Оформление можно выбрать в корзине при заказе.</p>
+        </aside>
+        <aside class="price-request">
+          <p>Нужен другой объём, оформление в упаковку или корзину, либо хотите уточнить наличие других сортов? Напишите нам в Telegram @kat0vasiy — подскажем по наличию и соберём букет под ваш запрос.</p>
+          <a class="button primary" href="https://t.me/kat0vasiy" target="_blank" rel="noopener">Уточнить в Telegram</a>
+        </aside>
+      </section>
+    </section>
+
+    <section class="shell conditions" id="conditions" aria-labelledby="conditions-title">
+      <h2 id="conditions-title">Условия заказа</h2>
+      <div class="conditions-grid">
+        <article><h3>Самовывоз и доставка</h3><p>Выберите удобный способ получения. Адрес самовывоза или условия доставки уточнит менеджер.</p></article>
+        <article><h3>Предзаказ со скидкой</h3><p>При заказе за 14–16 дней действует скидка 5%. Отметьте предзаказ в корзине при оформлении.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer id="contacts">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#">katrin<span>.</span>arh</a>
+      <p>г. Архангельск | Флористика katrin.arh | Telegram: <a class="contact-link" href="https://t.me/kat0vasiy" target="_blank" rel="noopener">@kat0vasiy</a></p>
+      <nav class="footer-legal" aria-label="Правовая информация">
+        <a class="legal-link" href="#privacy-policy" data-legal="privacy-policy" aria-haspopup="dialog">Политика конфиденциальности</a>
+        <a class="legal-link" href="#public-offer" data-legal="public-offer" aria-haspopup="dialog">Публичная оферта</a>
+      </nav>
+    </div>
+  </footer>
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="drawer-header">
+      <h2 id="cart-title">Корзина</h2>
+      <button class="close-button" id="close-cart" type="button" aria-label="Закрыть корзину" autofocus>×</button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <div id="cart-content">
+        <div id="empty-cart">
+          <p>В корзине пока нет букетов.</p>
+          <a class="button secondary" id="browse-catalog" href="#catalog">Перейти в каталог</a>
+        </div>
+        <div id="checkout" hidden>
+          <ul id="cart-items" aria-label="Букеты в корзине"></ul>
+          <label class="discount"><input type="checkbox" id="preorder"> Предзаказ за 14–16 дней (скидка 5%)</label>
+          <fieldset id="packaging-options" class="packaging-options" hidden>
+            <legend>Оформление цветов из прайс-листа</legend>
+            <div class="packaging-choices">
+              <label><input type="radio" name="packaging" value="ribbon" id="packaging-ribbon" checked><span>Лента <strong data-packaging-fee="ribbon">+50 ₽</strong></span></label>
+              <label><input type="radio" name="packaging" value="wrap"><span>Упаковка <strong data-packaging-fee="wrap">+300 ₽</strong></span></label>
+            </div>
+          </fieldset>
+          <div class="totals" aria-live="polite">
+            <p id="discount-row" hidden><span>Скидка 5%</span><strong id="discount-value"></strong></p>
+            <p id="packaging-row" hidden><span id="packaging-label"></span><strong id="packaging-cost"></strong></p>
+            <p><span>Итого</span><strong id="total"></strong></p>
+          </div>
+          <form id="order-form">
+            <h3>Оформление заказа</h3>
+            <label>Имя <input name="name" autocomplete="name" placeholder="Как к вам обращаться" maxlength="80" required></label>
+            <label>Телефон или Telegram <input name="contact" autocomplete="off" placeholder="+7 900 000-00-00 или @имя" maxlength="60" aria-describedby="contact-error" required><span class="field-error" id="contact-error" hidden>Укажите телефон или имя пользователя Telegram в формате @username.</span></label>
+            <div class="form-pair">
+              <label>Способ получения <select name="method" required><option value="Самовывоз">Самовывоз</option><option value="Доставка">Доставка</option></select></label>
+              <label>Желаемая дата <input type="date" name="date" lang="ru" required></label>
+            </div>
+            <label>Комментарий к заказу <span class="optional">(цвет упаковки или ленты, как удобнее связаться — СМС или Telegram)</span><textarea name="comment" rows="3" maxlength="300" placeholder="Например: нежно-розовая упаковка, удобнее связаться в Telegram"></textarea></label>
+            <div class="checkout-legal">
+              <div class="checkout-consent">
+                <input type="checkbox" id="data-consent" required aria-describedby="data-consent-details">
+                <div>
+                  <label for="data-consent">Я даю согласие на обработку персональных данных для оформления и выполнения заказа.</label>
+                  <p id="data-consent-details">Согласие охватывает сбор и использование данных формы для связи, самовывоза или доставки, в том числе при отправке заказа через Telegram. Согласие можно отозвать через @kat0vasiy. Подробнее в <a class="legal-link" href="#privacy-policy" data-legal="privacy-policy" aria-haspopup="dialog">Политике конфиденциальности</a>.</p>
+                </div>
+              </div>
+              <div class="checkout-consent">
+                <input type="checkbox" id="offer-acceptance" required>
+                <div>
+                  <label for="offer-acceptance">Я принимаю условия публичной оферты.</label>
+                  <a class="legal-link" href="#public-offer" data-legal="public-offer" aria-haspopup="dialog">Читать публичную оферту</a>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="button primary">Оформить заказ</button>
+          </form>
+        </div>
+      </div>
+      <section id="confirmation" hidden aria-labelledby="confirmation-title">
+        <span class="confirmation-mark" aria-hidden="true">✦</span>
+        <h3 id="confirmation-title" tabindex="-1">Ваш заказ готов к отправке</h3>
+        <p>Отправьте подготовленный заказ в Telegram. Менеджер katrin.arh скоро свяжется с вами в Telegram или по телефону, чтобы подтвердить наличие цветов и детали заказа.</p>
+        <a class="button primary" id="send-order" target="_blank" rel="noopener">Отправить заказ в Telegram</a>
+        <button class="button secondary" id="edit-order" type="button">Вернуться к заказу</button>
+      </section>
+    </div>
+  </dialog>
+  <aside class="cookie-notice" id="cookie-notice" aria-label="Использование хранилища браузера" hidden>
+    <p>Мы используем локальное хранилище браузера для работы корзины и сохранения вашего выбора. Внешние сервисы могут использовать файлы cookie. Подробнее в <a class="legal-link" href="#privacy-policy" data-legal="privacy-policy" aria-haspopup="dialog">Политике конфиденциальности</a>.</p>
+    <button class="button primary" id="acknowledge-cookies" type="button">Понятно</button>
+  </aside>
+  <dialog class="legal-dialog" id="privacy-policy" aria-labelledby="privacy-title">
+    <div class="drawer-header">
+      <h2 id="privacy-title">Политика конфиденциальности</h2>
+      <button class="close-button" data-close-legal type="button" aria-label="Закрыть политику конфиденциальности" autofocus>×</button>
+    </div>
+    <div class="legal-body">
+      <h3>Оператор и контакт</h3>
+      <p>Настоящая политика описывает обработку персональных данных при оформлении заказа у katrin.arh, г. Архангельск, в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных». Для обращений используйте Telegram <a class="legal-link" href="https://t.me/kat0vasiy" target="_blank" rel="noopener">@kat0vasiy</a>.</p>
+      <h3>Какие данные обрабатываются и зачем</h3>
+      <p>Для обработки запроса используются имя, номер телефона или ник в Telegram, способ получения, желаемая дата, состав заказа и комментарий, если вы его оставили. При согласовании доставки может потребоваться адрес. Эти сведения используются для подготовки и подтверждения заказа, связи с покупателем, организации самовывоза или доставки и рассмотрения обращений.</p>
+      <p>Обработка осуществляется на основании отдельного согласия, а также в случаях, предусмотренных законом, для заключения и исполнения договора и исполнения обязанностей продавца.</p>
+      <h3>Передача, хранение и защита</h3>
+      <p>Данные формы используются на странице для подготовки сообщения. Кнопка отправки открывает Telegram с заполненным черновиком, который вы отправляете самостоятельно. При открытии ссылки данные черновика передаются Telegram. Платформа обрабатывает данные по своим условиям. Для доставки необходимые сведения могут быть предоставлены исполнителю доставки.</p>
+      <p>Доступ к сведениям о заказе ограничивается лицами, которым они нужны для обработки заказа или исполнения требований закона. Сведения хранятся столько, сколько необходимо для соответствующей цели, рассмотрения обращений и соблюдения установленных законом сроков, после чего удаляются в установленном порядке.</p>
+      <h3>Файлы cookie и локальное хранилище</h3>
+      <p>Сайт сохраняет корзину, отметку об уведомлении и сведения из оформленного заказа в локальном хранилище этого браузера. Запись заказа может содержать имя, контакт, состав заказа, способ получения, дату и комментарий. Её можно удалить через панель управления или очистив данные сайта в настройках браузера. Подключённые внешние сервисы могут использовать cookie по собственным правилам.</p>
+      <h3>Ваши права</h3>
+      <p>Вы можете запросить сведения об обработке ваших данных, потребовать их уточнения, блокирования или удаления в предусмотренных законом случаях, а также отозвать согласие через Telegram @kat0vasiy. После отзыва обработка на основании согласия прекращается, если законодательство не предусматривает другого основания. Вы также вправе обратиться в Роскомнадзор или в суд.</p>
+    </div>
+  </dialog>
+  <dialog class="legal-dialog" id="public-offer" aria-labelledby="offer-title">
+    <div class="drawer-header">
+      <h2 id="offer-title">Публичная оферта и условия заказа</h2>
+      <button class="close-button" data-close-legal type="button" aria-label="Закрыть публичную оферту" autofocus>×</button>
+    </div>
+    <div class="legal-body">
+      <h3>Как оформить заказ</h3>
+      <p>katrin.arh принимает запросы на цветы и букеты в Архангельске. Выберите позиции и способ получения, заполните форму и отправьте подготовленное сообщение в Telegram <a class="legal-link" href="https://t.me/kat0vasiy" target="_blank" rel="noopener">@kat0vasiy</a>. Перед оплатой продавец сообщает наличие, состав и итоговую стоимость заказа, условия оплаты и получения. Подтверждение заказа направляется покупателю в переписке.</p>
+      <h3>Самовывоз, доставка и предзаказ</h3>
+      <p>Адрес и время самовывоза либо адрес, время и стоимость доставки согласуются в Telegram. При предзаказе за 14–16 дней до получения действует скидка 5% на стоимость цветов и готовых букетов. Скидка округляется до целого рубля. Оформление цветов из прайса и доставка оплачиваются отдельно от суммы, на которую начисляется скидка.</p>
+      <h3>Отказ, возврат и претензии</h3>
+      <p>Свежесрезанные цветы и растения надлежащего качества относятся к товарам, для которых обмен в обычной рознице по статье 25 Закона РФ «О защите прав потребителей» не предусмотрен. Применяется перечень, утверждённый Постановлением Правительства РФ от 31.12.2020 № 2463.</p>
+      <p>При дистанционной продаже действуют права на отказ и возврат по статье 26.1 указанного закона. В предусмотренных законом случаях от товара можно отказаться до передачи, а после передачи — в течение семи дней при сохранении товарного вида и потребительских свойств. Если при передаче покупателю письменно не сообщили порядок и сроки возврата товара надлежащего качества, применяется установленный законом срок до трёх месяцев. Права покупателя при недостатках товара определяются законодательством о защите прав потребителей.</p>
+      <p>Чтобы заявить об отказе, возврате или недостатках, направьте обращение в Telegram @kat0vasiy и укажите сведения, по которым можно найти заказ. Продавец сообщит порядок возврата. При дистанционной продаже покупатель может воспользоваться способом возврата, который позволяет продавцу проверить состояние товара при получении, в том числе отправить товар дистанционно.</p>
+    </div>
+  </dialog>
+  <dialog class="legal-dialog admin-login" id="admin-login" aria-labelledby="admin-login-title">
+    <div class="drawer-header"><h2 id="admin-login-title">Управление сайтом</h2><button class="close-button" data-admin-close type="button" aria-label="Закрыть вход">×</button></div>
+    <form class="admin-form admin-login-form" id="admin-login-form">
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" required autofocus></label>
+      <p class="field-error" id="admin-login-error" role="alert" hidden>Неверный пароль.</p>
+      <button class="button primary" type="submit">Войти</button>
+    </form>
+  </dialog>
+  <dialog class="legal-dialog admin-panel" id="admin-panel" aria-labelledby="admin-panel-title">
+    <div class="drawer-header"><h2 id="admin-panel-title">Управление сайтом</h2><button class="close-button" data-admin-close type="button" aria-label="Закрыть панель" autofocus>×</button></div>
+    <div class="admin-tools" aria-label="Настройки сайта">
+      <button class="button secondary" id="admin-export" type="button">Экспорт настроек (JSON)</button>
+      <button class="button secondary" id="admin-import" type="button">Импорт настроек</button>
+      <input id="admin-import-file" type="file" accept=".json,application/json" hidden>
+      <button class="button secondary" id="admin-reset" type="button">Сбросить по умолчанию</button>
+    </div>
+    <div class="filters admin-tabs" role="group" aria-label="Разделы управления">
+      <button type="button" data-admin-tab="catalog" aria-controls="admin-catalog" aria-pressed="true">Букеты (Каталог)</button>
+      <button type="button" data-admin-tab="prices" aria-controls="admin-prices" aria-pressed="false">Прайс-лист и оформление</button>
+      <button type="button" data-admin-tab="orders" aria-controls="admin-orders" aria-pressed="false">Заказы</button>
+    </div>
+    <p class="admin-status" id="admin-status" role="status" hidden></p>
+    <div class="legal-body admin-content">
+      <section id="admin-catalog">
+        <form class="admin-form admin-card" id="admin-product-form">
+          <h3 id="admin-product-title">Добавить букет</h3>
+          <div class="admin-fields">
+            <label>Название <input name="title" maxlength="120" required></label>
+            <label>Цена, ₽ <input name="price" type="number" min="0" max="10000000" step="1" required></label>
+            <label>Категория <select name="category"><option value="ribbon">Под ленту</option><option value="wrapped">В упаковке</option><option value="basket">В корзине</option></select></label>
+            <label>Оттенок <select name="shade"><option value="cream">Белый и кремовый</option><option value="pink">Розовый и персиковый</option><option value="red">Красный и малиновый</option></select></label>
+          </div>
+          <label>Описание или состав <textarea name="composition" maxlength="300" rows="2" required></textarea></label>
+          <label>Ссылка или путь к фото <input name="photo" placeholder="bouquet-01.jpg или https://…"></label>
+          <label>Загрузить фото <input name="upload" type="file" accept="image/*"></label>
+          <div class="admin-actions">
+            <button type="submit" class="button primary">Сохранить букет</button>
+            <button type="button" class="button secondary" id="admin-cancel-product" hidden>Отменить редактирование</button>
+          </div>
+        </form>
+        <div class="admin-list" id="admin-product-list"></div>
+      </section>
+      <section id="admin-prices" hidden>
+        <form class="admin-form admin-card" id="admin-packaging-form">
+          <h3>Стоимость оформления</h3>
+          <div class="admin-fields">
+            <label>Лента, ₽ <input name="ribbon" type="number" min="0" max="10000000" step="1" required></label>
+            <label>Упаковка, ₽ <input name="wrap" type="number" min="0" max="10000000" step="1" required></label>
+          </div>
+          <button type="submit" class="button primary">Сохранить стоимость</button>
+        </form>
+        <button type="button" class="button secondary" id="admin-add-group">Добавить вид цветов</button>
+        <div class="admin-list" id="admin-price-list"></div>
+      </section>
+      <section id="admin-orders" hidden>
+        <p>Здесь видны заказы, оформленные в этом браузере. Сообщение в Telegram покупатель отправляет отдельно.</p>
+        <div class="admin-list" id="admin-order-list"></div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
