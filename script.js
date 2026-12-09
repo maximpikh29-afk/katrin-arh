@@ -1,7 +1,7 @@
 const ADMIN_PASSWORD = "hsadsdjd234fjfd";
 const TELEGRAM_CONFIG = {
   enabled: true,
-  useServerEndpoint: false, // Enable after configuring send.php on PHP hosting.
+  useServerEndpoint: ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname), // Set to true on configured PHP hosting.
   serverUrl: 'send.php',
 };
 const defaultProducts = [
