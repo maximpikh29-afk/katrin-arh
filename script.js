@@ -1,4 +1,9 @@
 const ADMIN_PASSWORD = "hsadsdjd234fjfd";
+const TELEGRAM_CONFIG = {
+  enabled: true,
+  useServerEndpoint: false, // Enable after configuring send.php on PHP hosting.
+  serverUrl: 'send.php',
+};
 const defaultProducts = [
   { id: 'bouquet-01', title: '75 роз в корзине', composition: 'Объёмная композиция в корзине', price: 14000, category: 'basket', shades: ['pink'], photo: 'bouquet-01.jpg', variant: 2 },
   { id: 'bouquet-02', title: '75 роз в корзине', composition: 'Объёмная композиция в корзине', price: 14000, category: 'basket', shades: ['red'], photo: 'bouquet-02.jpg', variant: 1 },
@@ -353,8 +358,10 @@ for (const field of [nameField, contactField]) {
   });
 }
 
-form?.addEventListener('submit', (event) => {
+let orderSubmitting = false;
+form?.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (orderSubmitting) return;
   if (!dataConsent?.checked || !offerAcceptance?.checked) {
     form.reportValidity();
     return;
@@ -377,12 +384,13 @@ form?.addEventListener('submit', (event) => {
   const comment = data.get('comment').trim();
   const desiredDate = data.get('date');
   const date = desiredDate.split('-').reverse().join('.');
-  saveSubmittedOrder({
+  const order = saveSubmittedOrder({
     name, contact, method: data.get('method'), desiredDate, comment, packaging, total,
+    isPreorder: Boolean(preorder?.checked), discount,
     items: items.map((item) => ({ title: orderTitle(item), quantity: item.quantity, price: item.price })),
   });
   const message = [
-    'Здравствуйте! Хочу оформить заказ в katrin.arh.',
+    `Здравствуйте! Хочу оформить заказ №${order.id} в katrin.arh.`,
     '',
     ...items.map((item) => `• ${orderTitle(item)} × ${item.quantity} — ${rubles(item.price * item.quantity)}`),
     ...(discount ? [`Предзаказ за 14–16 дней, скидка 5% — ${rubles(discount)}`] : []),
@@ -402,9 +410,59 @@ form?.addEventListener('submit', (event) => {
   url.searchParams.set('text', message);
   const sendOrder = byId('send-order');
   if (sendOrder) sendOrder.href = url.href;
-  showConfirmation(true);
-  byId('confirmation-title')?.focus();
+  const submitButton = event.submitter || form.querySelector('button[type="submit"]');
+  const submitLabel = submitButton?.textContent;
+  const useBot = TELEGRAM_CONFIG.enabled && TELEGRAM_CONFIG.useServerEndpoint;
+  let notified = false;
+  orderSubmitting = true;
+  try {
+    if (useBot) {
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Отправляем заказ...';
+      }
+      notified = await notifyOrder(order);
+    }
+  } finally {
+    orderSubmitting = false;
+    if (submitButton && useBot) {
+      submitButton.disabled = false;
+      submitButton.textContent = submitLabel;
+    }
+    setText('confirmation-title', notified ? 'Заказ передан менеджеру' : 'Ваш заказ готов к отправке');
+    setText('confirmation-message', notified
+      ? 'Менеджер katrin.arh свяжется с вами в Telegram или по телефону, чтобы подтвердить наличие цветов и детали заказа.'
+      : 'Отправьте подготовленный заказ в Telegram. Менеджер katrin.arh свяжется с вами, чтобы подтвердить наличие цветов и детали заказа.');
+    setHidden('send-order', notified);
+    showConfirmation(true);
+    if (dialog?.open) byId('confirmation-title')?.focus();
+  }
 });
+
+async function notifyOrder(order) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(TELEGRAM_CONFIG.serverUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...order, dataConsent: true, offerAcceptance: true }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      console.warn('Сервер не принял заказ. Код ответа:', response.status);
+      return false;
+    }
+    const result = await response.json();
+    if (result.failed > 0) console.warn('Часть уведомлений Telegram не доставлена. Получателей:', result.failed);
+    return result.ok === true && result.notified > 0;
+  } catch {
+    console.warn('Не удалось получить подтверждение уведомления Telegram.');
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 function refreshStorefront() {
   const validIds = new Set(getCartProducts().map(({ id }) => id));
@@ -428,7 +486,7 @@ const packagingEditor = byId('admin-packaging-form');
 const orderList = byId('admin-order-list');
 const statuses = ['Новый', 'В работе', 'Выполнен'];
 let editingProduct = null;
-let lastOrderSignature = '';
+let lastSubmittedOrder = null;
 let adminActive = false;
 try {
   adminActive = sessionStorage.getItem(adminSessionKey) === 'true';
@@ -438,14 +496,18 @@ try {
 
 function saveSubmittedOrder(details) {
   const signature = JSON.stringify(details);
-  if (signature === lastOrderSignature) return;
-  const order = { ...details, id: newId('order'), submittedAt: new Date().toISOString(), status: statuses[0] };
+  if (signature === lastSubmittedOrder?.signature && lastSubmittedOrder.saved) return lastSubmittedOrder.order;
+  const order = signature === lastSubmittedOrder?.signature
+    ? lastSubmittedOrder.order
+    : { ...details, id: newId('order'), submittedAt: new Date().toISOString(), status: statuses[0] };
+  lastSubmittedOrder = { signature, order, saved: false };
   try {
     persistOrders([order, ...loadLocal('katrin_orders', [])]);
-    lastOrderSignature = signature;
+    lastSubmittedOrder.saved = true;
   } catch {
     console.warn('Заказ не сохранён в локальном журнале.');
   }
+  return order;
 }
 
 function persistOrders(next) {
@@ -787,7 +849,7 @@ orderList?.addEventListener('click', (event) => {
   const id = button.closest('[data-admin-order]').dataset.adminOrder;
   adminChange(() => {
     persistOrders(orders.filter((order) => order.id !== id));
-    lastOrderSignature = '';
+    if (lastSubmittedOrder?.order.id === id) lastSubmittedOrder = null;
     renderAdminOrders();
   });
 });
